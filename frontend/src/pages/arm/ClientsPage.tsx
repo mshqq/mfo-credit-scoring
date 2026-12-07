@@ -1,9 +1,23 @@
-import { Alert, Card, Flex, Table, Tag, Typography, type TableColumnsType } from 'antd';
+import {
+  Alert,
+  Button,
+  Card,
+  Flex,
+  Input,
+  Table,
+  Tag,
+  Typography,
+  type GetProps,
+  type TableColumnsType,
+} from 'antd';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import ClientAddDrawer from '../../components/ARM/ClientAddDrawer';
 import { useClients } from '../../hooks/useClients';
 import type { IClientRead } from '../../types/client';
-import { formatPhone } from '../../utils/formatPhone';
 import { formatBirthDate, formatCreatedAt } from '../../utils/formatDate';
-import { useNavigate } from 'react-router-dom';
+import { formatPhone } from '../../utils/formatPhone';
 
 const columns: TableColumnsType<IClientRead> = [
   {
@@ -62,18 +76,50 @@ const columns: TableColumnsType<IClientRead> = [
   },
 ];
 
+type SearchProps = GetProps<typeof Input.Search>;
+
 export default function ClientsPage() {
   const { clients, isLoading, isError } = useClients();
   const navigate = useNavigate();
+  const [search, setSearch] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const { Search } = Input;
+
+  const onSearch: SearchProps['onSearch'] = value => {
+    setSearch(value);
+  };
+
+  const handleClose = () => {
+    setIsOpen(false)
+  };
 
   if (isError) {
     return <Alert title="Ошибка загрузки клиентов." />;
   }
+  const filteredClients = search
+    ? clients.filter(c => {
+        const query = search.toLowerCase().trim();
+        const fio = `${c.last_name} ${c.first_name} ${c.middle_name}`;
+        return fio.toLowerCase().includes(query) || c.phone.includes(query);
+      })
+    : clients;
 
   return (
     <section id="tables">
       <Flex vertical align="baseline" style={{ marginBottom: '16px' }}>
         <Typography.Title level={2}>Клиенты</Typography.Title>
+      </Flex>
+      <Flex justify="space-between" gap={182} style={{ marginBottom: '16px' }}>
+        <Search
+          placeholder="Поиск по ФИО или телефону"
+          allowClear
+          size="large"
+          onSearch={onSearch}
+        />
+        <Button type="primary" size="large" onClick={()=>setIsOpen(true)}>
+          <Plus />
+          Добавить клиента
+        </Button>
       </Flex>
       <Card
         style={{ boxShadow: '0px 0px 50px 0px rgba(34, 60, 80, 0.15)' }}
@@ -81,7 +127,7 @@ export default function ClientsPage() {
       >
         <Table
           columns={columns}
-          dataSource={clients}
+          dataSource={filteredClients}
           loading={isLoading}
           size="large"
           pagination={{
@@ -95,6 +141,7 @@ export default function ClientsPage() {
           })}
         />
       </Card>
+      <ClientAddDrawer isOpen={isOpen} onClose={handleClose} />
     </section>
   );
 }
