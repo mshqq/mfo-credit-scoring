@@ -79,7 +79,7 @@ const columns: TableColumnsType<IClientRead> = [
 type SearchProps = GetProps<typeof Input.Search>;
 
 export default function ClientsPage() {
-  const { clients, isLoading, isError } = useClients();
+  const { clients, isLoading, isError, refetch } = useClients();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -90,7 +90,7 @@ export default function ClientsPage() {
   };
 
   const handleClose = () => {
-    setIsOpen(false)
+    setIsOpen(false);
   };
 
   if (isError) {
@@ -116,7 +116,7 @@ export default function ClientsPage() {
           size="large"
           onSearch={onSearch}
         />
-        <Button type="primary" size="large" onClick={()=>setIsOpen(true)}>
+        <Button type="primary" size="large" onClick={() => setIsOpen(true)}>
           <Plus />
           Добавить клиента
         </Button>
@@ -141,7 +141,7 @@ export default function ClientsPage() {
           })}
         />
       </Card>
-      <ClientAddDrawer isOpen={isOpen} onClose={handleClose} />
+      <ClientAddDrawer isOpen={isOpen} onClose={handleClose} onSuccess={refetch} />
     </section>
   );
 }

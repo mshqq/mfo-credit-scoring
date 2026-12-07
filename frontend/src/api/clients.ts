@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { apiClient } from './client';
-import type { IClientRead } from '../types/client';
+import type { IClientCreate, IClientRead } from '../types/client';
 
 export async function getClients(): Promise<IClientRead[]> {
   try {
@@ -22,6 +22,19 @@ export async function getClient(id: number): Promise<IClientRead> {
   } catch (error) {
     if (axios.isAxiosError(error)) {
       console.error('Ошибка запроса клиента: ', error.response?.status);
+    }
+
+    throw error;
+  }
+}
+
+export async function createClient(client: IClientCreate): Promise<IClientRead> {
+  try {
+    const response = await apiClient.post<IClientRead>(`/clients/`, client);
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error('Ошибка создания клиента: ', error.response?.status);
     }
 
     throw error;
